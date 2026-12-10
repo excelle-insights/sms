@@ -21,6 +21,7 @@ Multi-provider SMS package for Excelle applications.
 | --- | --- | --- | --- | --- | --- |
 | Africa's Talking | Yes | Yes | Yes | Yes | Yes |
 | Celcom Africa | Yes | Yes | No | No | Yes |
+| Infobip | Yes | Yes | No | No | No |
 
 ## Requirements
 

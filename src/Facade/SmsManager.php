@@ -17,6 +17,9 @@ use ExcelleInsights\Sms\Providers\AfricasTalking\AfricasTalkingWebhookParser;
 use ExcelleInsights\Sms\Providers\Celcom\CelcomConfig;
 use ExcelleInsights\Sms\Providers\Celcom\CelcomProvider;
 use ExcelleInsights\Sms\Providers\Celcom\CelcomResponseMapper;
+use ExcelleInsights\Sms\Providers\Infobip\InfobipConfig;
+use ExcelleInsights\Sms\Providers\Infobip\InfobipProvider;
+use ExcelleInsights\Sms\Providers\Infobip\InfobipResponseMapper;
 use ExcelleInsights\Sms\Providers\Log\LogSmsProvider;
 use ExcelleInsights\Sms\Providers\ProviderRegistry;
 use ExcelleInsights\Sms\Repositories\BatchRepository;
@@ -188,6 +191,21 @@ class SmsManager
                     partnerId: (string) ($credentials['partner_id'] ?? ''),
                     apiKey: (string) ($credentials['api_key'] ?? ''),
                     senderId: $senderId,
+                );
+            },
+        ));
+
+        $this->providerRegistry->register(new InfobipProvider(
+            $this->httpClient,
+            new InfobipResponseMapper(),
+            function (?int $tenantId): InfobipConfig {
+                $credentials = $this->providerConfigRepository->getCredentials('infobip', $tenantId);
+                $senderId = $this->providerConfigRepository->getSenderId('infobip', $tenantId);
+
+                return new InfobipConfig(
+                    apiKey: (string) ($credentials['api_key'] ?? ''),
+                    senderId: $senderId,
+                    baseUrl: (string) ($credentials['base_url'] ?? 'https://api.infobip.com'),
                 );
             },
         ));

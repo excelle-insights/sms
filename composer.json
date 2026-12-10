@@ -3,7 +3,7 @@
     "description": "Multi-provider SMS package for Excelle applications",
     "type": "library",
     "license": "MIT",
-    "keywords": ["sms", "africas-talking", "celcom", "excelle"],
+    "keywords": ["sms", "africas-talking", "celcom", "infobip", "excelle"],
     "authors": [
         {
             "name": "Excelle Insights",
