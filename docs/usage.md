@@ -140,11 +140,17 @@ $result = $sms->send('0712345678', 'Your OTP is 4821', [
     'sender_id' => 'MySenderID',
     'origin' => 'otp',     // default: 'campaign'
     'priority' => 1,       // lower is higher priority; default: 5
+    'sensitive' => true,   // flag private content; default: false
 ]);
 
 $result->status;        // MessageStatus::QUEUED
 $result->localId;       // local message id
 ```
+
+The `sensitive` flag is persisted on the message and lets the frontend mask or
+restrict display of OTPs and other private content. It does not change dispatch
+or redact the stored body automatically. Bulk sends accept the same shared
+option, and each recipient can override it with their own `sensitive` value.
 
 ## Send from a template
 

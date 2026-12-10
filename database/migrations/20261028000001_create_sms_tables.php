@@ -97,6 +97,7 @@ final class CreateSmsTables extends AbstractMigration
             ->addColumn('error', 'text', ['null' => true])
             ->addColumn('origin', 'string', ['limit' => 64, 'null' => false, 'default' => 'campaign'])
             ->addColumn('priority', 'integer', ['null' => false, 'default' => 5])
+            ->addColumn('sensitive', 'boolean', ['null' => false, 'default' => false])
             ->addColumn('metadata', 'json', ['null' => true])
             ->addColumn('created_at', 'datetime', ['null' => false, 'default' => 'CURRENT_TIMESTAMP'])
             ->addColumn('updated_at', 'datetime', ['null' => false, 'default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP'])

@@ -61,6 +61,7 @@ CREATE TABLE sms_messages (
     error TEXT,
     origin TEXT DEFAULT 'campaign',
     priority INTEGER DEFAULT 5,
+    sensitive INTEGER DEFAULT 0,
     metadata TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP

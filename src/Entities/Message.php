@@ -34,6 +34,7 @@ class Message
         public readonly ?string $error = null,
         public readonly string $origin = 'campaign',
         public readonly int $priority = 5,
+        public readonly bool $sensitive = false,
         public readonly ?array $metadata = null,
         public readonly ?\DateTimeInterface $createdAt = null,
         public readonly ?\DateTimeInterface $updatedAt = null,

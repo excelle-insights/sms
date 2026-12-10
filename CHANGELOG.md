@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `sensitive` message flag for OTPs and other private content, supported by single and bulk sends and persisted on `sms_messages` for frontend display control.
+
+## [1.1.0] - 2026-12-10
+
+### Added
 - Infobip provider (`infobip`) with single SMS sending through the v3 `/sms/3/messages` API. Delivery reports, inbound SMS and balance are not yet supported.
 
 ## [1.0.7] - 2026-10-29

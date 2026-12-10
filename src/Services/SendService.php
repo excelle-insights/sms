@@ -102,6 +102,7 @@ class SendService
         $status = $this->resolveInitialStatus($options);
         $origin = (string) ($options['origin'] ?? 'campaign');
         $priority = (int) ($options['priority'] ?? 5);
+        $sensitive = (bool) ($options['sensitive'] ?? false);
 
         $messageEntity = new Message(
             tenantId: $tenantId,
@@ -118,6 +119,7 @@ class SendService
             idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey,
             origin: $origin,
             priority: $priority,
+            sensitive: $sensitive,
             metadata: $options['metadata'] ?? null,
         );
 
@@ -185,6 +187,7 @@ class SendService
 
                 $origin = (string) ($recipient['origin'] ?? $options['origin'] ?? 'campaign');
                 $priority = (int) ($recipient['priority'] ?? $options['priority'] ?? 5);
+                $sensitive = (bool) ($recipient['sensitive'] ?? $options['sensitive'] ?? false);
 
                 $messageEntity = new Message(
                     tenantId: $tenantId,
@@ -198,6 +201,7 @@ class SendService
                     scheduledAt: $scheduledAt,
                     origin: $origin,
                     priority: $priority,
+                    sensitive: $sensitive,
                     metadata: $options['metadata'] ?? null,
                 );
 
