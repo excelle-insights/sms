@@ -103,7 +103,16 @@ $sms->setProviderCredentials('celcom', 7, [
     'partner_id' => 'P123',
     'api_key' => 'my_api_key',
 ], 'MySenderID');
+
+// Global Infobip credentials
+$sms->setProviderCredentials('infobip', null, [
+    'api_key' => 'my_api_key',
+    'base_url' => 'https://xxxxx.api.infobip.com',
+], 'MySenderID');
 ```
+
+`base_url` is optional and defaults to `https://api.infobip.com`. Use the
+account-specific base URL shown in your Infobip portal when you have one.
 
 ## Default provider
 
@@ -264,6 +273,7 @@ v1 ships with:
 
 - `africastalking` — send, bulk, DLR webhooks, inbound SMS, balance
 - `celcom` — send, bulk, balance
+- `infobip` — send, bulk (per-message)
 - `log` — local development, writes to log
 
 Add a custom provider by implementing `SmsProviderInterface` and registering it:
