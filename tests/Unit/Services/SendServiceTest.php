@@ -81,6 +81,44 @@ final class SendServiceTest extends TestCase
         self::assertNotNull($message);
         self::assertSame('+254712345678', $message->to);
         self::assertSame('log', $message->provider);
+        self::assertFalse($message->sensitive);
+    }
+
+    public function testMarksMessageAsSensitive(): void
+    {
+        $result = $this->sendService->send('0712345678', 'Your OTP is 4821', [
+            'category' => SmsTemplate::CATEGORY_TRANSACTIONAL,
+            'origin' => 'otp',
+            'sensitive' => true,
+        ]);
+
+        self::assertNotNull($result->localId);
+        $message = $this->messageRepository->findById($result->localId);
+
+        self::assertNotNull($message);
+        self::assertTrue($message->sensitive);
+        self::assertSame('otp', $message->origin);
+    }
+
+    public function testBulkSendSupportsSensitiveFlagPerRecipient(): void
+    {
+        $batch = $this->sendService->sendBulk([
+            ['to' => '0712345678', 'sensitive' => true],
+            ['to' => '0723456789'],
+        ], 'Your OTP is 4821', [
+            'category' => SmsTemplate::CATEGORY_TRANSACTIONAL,
+        ]);
+
+        $messageIds = $this->messageRepository->findIdsByBatchId($batch->batchId);
+        self::assertCount(2, $messageIds);
+
+        $sensitiveMessage = $this->messageRepository->findById($messageIds[0]);
+        $regularMessage = $this->messageRepository->findById($messageIds[1]);
+
+        self::assertNotNull($sensitiveMessage);
+        self::assertNotNull($regularMessage);
+        self::assertTrue($sensitiveMessage->sensitive);
+        self::assertFalse($regularMessage->sensitive);
     }
 
     public function testSchedulesMessage(): void

@@ -27,12 +27,13 @@ class MessageRepository
              (tenant_id, batch_id, provider, provider_message_id, `to`, body, encoding, segments,
               status, delivery_status, approved_by, approved_at, rejected_reason,
               template_id, template_version, template_variables, scheduled_at, attempts,
-              idempotency_key, error, origin, priority, metadata, created_at, updated_at)
+              idempotency_key, error, origin, priority, sensitive, metadata, created_at, updated_at)
              VALUES
              (:tenant_id, :batch_id, :provider, :provider_message_id, :to, :body, :encoding, :segments,
               :status, :delivery_status, :approved_by, :approved_at, :rejected_reason,
               :template_id, :template_version, :template_variables, :scheduled_at, :attempts,
-              :idempotency_key, :error, :origin, :priority, :metadata, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+              :idempotency_key, :error, :origin, :priority, :sensitive, :metadata,
+              CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
         );
 
         $stmt->execute([
@@ -58,6 +59,7 @@ class MessageRepository
             ':error' => $message->error,
             ':origin' => $message->origin,
             ':priority' => $message->priority,
+            ':sensitive' => (int) $message->sensitive,
             ':metadata' => $message->metadata === null ? null : json_encode($message->metadata),
         ]);
 
@@ -302,6 +304,7 @@ class MessageRepository
             error: $row['error'] === null ? null : (string) $row['error'],
             origin: (string) ($row['origin'] ?? 'campaign'),
             priority: (int) ($row['priority'] ?? 5),
+            sensitive: (bool) ($row['sensitive'] ?? false),
             createdAt: $this->parseDateTime($row['created_at']),
             updatedAt: $this->parseDateTime($row['updated_at']),
         );

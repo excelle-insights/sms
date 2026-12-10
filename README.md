@@ -10,6 +10,7 @@ Multi-provider SMS package for Excelle applications.
 - Database-backed default provider selection, per tenant or global.
 - Encrypted provider credentials at rest.
 - Local-first persistence with retry queue, idempotency and status audit trail.
+- Sensitive-message flags for controlling frontend display of OTPs and private content.
 - Message templates with versioning.
 - Opt-out enforcement.
 - Webhook-driven delivery reports and inbound SMS.
