@@ -71,6 +71,98 @@ final class InfobipProviderTest extends TestCase
         self::assertSame('TEST_SENDER', $body['messages'][0]['sender']);
         self::assertSame('+254712345678', $body['messages'][0]['destinations'][0]['to']);
         self::assertSame('Hello from Infobip', $body['messages'][0]['content']['text']);
+        self::assertArrayNotHasKey('applicationId', $body['messages'][0]);
+        self::assertArrayNotHasKey('entityId', $body['messages'][0]);
+    }
+
+    public function testSendIncludesConfiguredApplicationAndEntityIds(): void
+    {
+        $provider = new InfobipProvider(
+            $this->httpClient,
+            new InfobipResponseMapper(),
+            fn (): InfobipConfig => new InfobipConfig(
+                apiKey: 'test_key',
+                senderId: 'TEST_SENDER',
+                applicationId: 'default',
+                entityId: 'PROPERTIES',
+            ),
+        );
+
+        $this->httpClient->queueResponse($this->successfulResponse());
+
+        $provider->send(new SendRequest(to: '+254712345678', body: 'Token 13524'));
+
+        $body = json_decode((string) $this->httpClient->requests[0]['options']['body'], true);
+        self::assertIsArray($body);
+        self::assertSame('default', $body['messages'][0]['applicationId']);
+        self::assertSame('PROPERTIES', $body['messages'][0]['entityId']);
+    }
+
+    public function testSendOptionsOverrideApplicationAndEntityIds(): void
+    {
+        $provider = new InfobipProvider(
+            $this->httpClient,
+            new InfobipResponseMapper(),
+            fn (): InfobipConfig => new InfobipConfig(
+                apiKey: 'test_key',
+                applicationId: 'default',
+                entityId: 'PROPERTIES',
+            ),
+        );
+
+        $this->httpClient->queueResponse($this->successfulResponse());
+
+        $provider->send(new SendRequest(
+            to: '+254712345678',
+            body: 'Token 13524',
+            options: [
+                'application_id' => 'override',
+                'entity_id' => 'OVERRIDE',
+            ],
+        ));
+
+        $body = json_decode((string) $this->httpClient->requests[0]['options']['body'], true);
+        self::assertIsArray($body);
+        self::assertSame('override', $body['messages'][0]['applicationId']);
+        self::assertSame('OVERRIDE', $body['messages'][0]['entityId']);
+    }
+
+    public function testSendUsesAdvancedTextApiWhenConfigured(): void
+    {
+        $provider = new InfobipProvider(
+            $this->httpClient,
+            new InfobipResponseMapper(),
+            fn (): InfobipConfig => new InfobipConfig(
+                apiKey: 'test_key',
+                senderId: 'HFCB',
+                baseUrl: 'https://dn8rr.api.infobip.com',
+                applicationId: 'default',
+                entityId: 'PROPERTIES',
+                apiPath: '/sms/2/text/advanced',
+            ),
+        );
+
+        $this->httpClient->queueResponse(new HttpResponse(200, $this->json([
+            'messages' => [
+                ['messageId' => 'msg_1', 'status' => ['groupName' => 'PENDING']],
+            ],
+        ])));
+
+        $result = $provider->send(new SendRequest(to: '+254712388882', body: 'Token 13524'));
+
+        self::assertTrue($result->isSuccess());
+
+        $request = $this->httpClient->requests[0];
+        self::assertSame('https://dn8rr.api.infobip.com/sms/2/text/advanced', $request['url']);
+
+        $body = json_decode((string) $request['options']['body'], true);
+        self::assertIsArray($body);
+        self::assertSame('HFCB', $body['messages'][0]['from']);
+        self::assertSame('Token 13524', $body['messages'][0]['text']);
+        self::assertSame('default', $body['messages'][0]['applicationId']);
+        self::assertSame('PROPERTIES', $body['messages'][0]['entityId']);
+        self::assertArrayNotHasKey('sender', $body['messages'][0]);
+        self::assertArrayNotHasKey('content', $body['messages'][0]);
     }
 
     public function testSendUsesRequestSenderId(): void
@@ -236,6 +328,15 @@ final class InfobipProviderTest extends TestCase
         self::assertSame('msg_1', $results[0]->providerMessageId);
         self::assertSame('msg_2', $results[1]->providerMessageId);
         self::assertCount(2, $this->httpClient->requests);
+    }
+
+    private function successfulResponse(): HttpResponse
+    {
+        return new HttpResponse(200, $this->json([
+            'messages' => [
+                ['messageId' => 'msg_1', 'status' => ['groupName' => 'PENDING']],
+            ],
+        ]));
     }
 
     /**

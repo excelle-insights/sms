@@ -108,11 +108,20 @@ $sms->setProviderCredentials('celcom', 7, [
 $sms->setProviderCredentials('infobip', null, [
     'api_key' => 'my_api_key',
     'base_url' => 'https://xxxxx.api.infobip.com',
+    'application_id' => 'default',                   // optional
+    'entity_id' => 'PROPERTIES',                     // optional
+    'api_path' => '/sms/2/text/advanced',            // optional; default /sms/3/messages
 ], 'MySenderID');
 ```
 
 `base_url` is optional and defaults to `https://api.infobip.com`. Use the
 account-specific base URL shown in your Infobip portal when you have one.
+
+`application_id` and `entity_id` are only included in the request when set.
+They can also be overridden per send with `options['application_id']` and
+`options['entity_id']`. Set `api_path` to `/sms/2/text/advanced` when your
+account uses the legacy advanced text API (which sends `from` and `text`
+instead of `sender` and `content`).
 
 ## Default provider
 

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Infobip `application_id` and `entity_id` credentials, included in send requests when configured and overridable per send.
+- Optional Infobip `api_path` credential for accounts using the legacy `/sms/2/text/advanced` endpoint.
+
 ## [1.1.1] - 2026-12-10
 
 ### Added

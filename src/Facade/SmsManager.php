@@ -202,10 +202,16 @@ class SmsManager
                 $credentials = $this->providerConfigRepository->getCredentials('infobip', $tenantId);
                 $senderId = $this->providerConfigRepository->getSenderId('infobip', $tenantId);
 
+                $applicationId = $credentials['application_id'] ?? null;
+                $entityId = $credentials['entity_id'] ?? null;
+
                 return new InfobipConfig(
                     apiKey: (string) ($credentials['api_key'] ?? ''),
                     senderId: $senderId,
                     baseUrl: (string) ($credentials['base_url'] ?? 'https://api.infobip.com'),
+                    applicationId: $applicationId === null || $applicationId === '' ? null : (string) $applicationId,
+                    entityId: $entityId === null || $entityId === '' ? null : (string) $entityId,
+                    apiPath: (string) ($credentials['api_path'] ?? '/sms/3/messages'),
                 );
             },
         ));
