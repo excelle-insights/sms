@@ -53,22 +53,41 @@ class InfobipProvider implements SmsProviderInterface
     {
         $config = $this->resolveConfig($request->tenantId);
 
+        $senderId = $request->senderId ?? $config->senderId;
+        $applicationId = $this->stringOption($request->options, 'application_id') ?? $config->applicationId;
+        $entityId = $this->stringOption($request->options, 'entity_id') ?? $config->entityId;
+
         $message = [
             'destinations' => [
                 ['to' => $request->to],
             ],
-            'content' => [
-                'text' => $request->body,
-            ],
         ];
 
-        $senderId = $request->senderId ?? $config->senderId;
+        if ($config->usesAdvancedTextApi()) {
+            $message['text'] = $request->body;
 
-        if ($senderId !== null && $senderId !== '') {
-            $message['sender'] = $senderId;
+            if ($senderId !== null && $senderId !== '') {
+                $message['from'] = $senderId;
+            }
+        } else {
+            $message['content'] = [
+                'text' => $request->body,
+            ];
+
+            if ($senderId !== null && $senderId !== '') {
+                $message['sender'] = $senderId;
+            }
         }
 
-        $response = $this->httpClient->post($config->endpoint() . '/sms/3/messages', [
+        if ($applicationId !== null && $applicationId !== '') {
+            $message['applicationId'] = $applicationId;
+        }
+
+        if ($entityId !== null && $entityId !== '') {
+            $message['entityId'] = $entityId;
+        }
+
+        $response = $this->httpClient->post($config->endpoint() . $config->messagesPath(), [
             'headers' => [
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
@@ -162,6 +181,22 @@ class InfobipProvider implements SmsProviderInterface
         }
 
         return $config;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function stringOption(array $options, string $key): ?string
+    {
+        $value = $options[$key] ?? null;
+
+        if ($value === null) {
+            return null;
+        }
+
+        $value = (string) $value;
+
+        return $value === '' ? null : $value;
     }
 
     /**
