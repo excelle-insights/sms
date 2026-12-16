@@ -68,6 +68,23 @@ final class WorkerServiceTest extends TestCase
         self::assertSame(MessageStatus::QUEUED, $lowUpdated->status);
     }
 
+    public function testDispatchesOnlyRequestedOrigin(): void
+    {
+        $campaign = $this->createMessage(MessageStatus::QUEUED, priority: 1);
+        $otp = $this->createMessage(MessageStatus::QUEUED, priority: 3, origin: 'otp');
+
+        $dispatched = $this->worker->dispatchQueuedMessages(1, 'otp');
+
+        $campaignUpdated = $this->messageRepository->findById((int) $campaign->id);
+        $otpUpdated = $this->messageRepository->findById((int) $otp->id);
+
+        self::assertSame(1, $dispatched);
+        self::assertNotNull($campaignUpdated);
+        self::assertNotNull($otpUpdated);
+        self::assertSame(MessageStatus::QUEUED, $campaignUpdated->status);
+        self::assertSame(MessageStatus::SENT, $otpUpdated->status);
+    }
+
     public function testReleasesDueScheduledMessages(): void
     {
         $message = $this->createMessage(MessageStatus::SCHEDULED, (new \DateTimeImmutable('-1 minute'))->format('Y-m-d H:i:s'));
@@ -108,8 +125,12 @@ final class WorkerServiceTest extends TestCase
         self::assertSame(2, $updated->attempts);
     }
 
-    private function createMessage(MessageStatus $status, ?string $scheduledAt = null, int $priority = 5): Message
-    {
+    private function createMessage(
+        MessageStatus $status,
+        ?string $scheduledAt = null,
+        int $priority = 5,
+        string $origin = 'campaign',
+    ): Message {
         return $this->messageRepository->create(new Message(
             tenantId: 7,
             provider: 'log',
@@ -118,6 +139,7 @@ final class WorkerServiceTest extends TestCase
             status: $status,
             scheduledAt: $scheduledAt === null ? null : new \DateTimeImmutable($scheduledAt),
             priority: $priority,
+            origin: $origin,
         ));
     }
 }
