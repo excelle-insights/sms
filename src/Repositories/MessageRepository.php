@@ -173,16 +173,24 @@ class MessageRepository
     /**
      * @return array<int, Message>
      */
-    public function findQueued(int $limit): array
+    public function findQueued(int $limit, ?string $origin = null): array
     {
+        $where = 'status = :status';
+        if ($origin !== null) {
+            $where .= ' AND origin = :origin';
+        }
+
         $stmt = $this->pdo->prepare(
             "SELECT * FROM {$this->table}
-             WHERE status = :status
+             WHERE {$where}
              ORDER BY priority ASC, created_at ASC
              LIMIT :limit",
         );
 
         $stmt->bindValue(':status', MessageStatus::QUEUED->value);
+        if ($origin !== null) {
+            $stmt->bindValue(':origin', $origin);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
 

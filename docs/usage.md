@@ -242,6 +242,15 @@ Or use Supervisor. The worker handles:
 - dispatching queued messages
 - retrying failed messages with exponential backoff
 
+Pass an origin as the second argument to restrict dispatch to matching messages.
+For example, a non-production worker can send only OTP messages:
+
+```php
+$sms->worker()->dispatchQueuedMessages($batchSize, 'otp');
+```
+
+Omit the second argument to dispatch queued messages from every origin.
+
 ## Webhooks
 
 Mount the example callback in your application:

@@ -22,9 +22,9 @@ class WorkerService
     ) {
     }
 
-    public function dispatchQueuedMessages(int $limit): int
+    public function dispatchQueuedMessages(int $limit, ?string $origin = null): int
     {
-        $messages = $this->messageRepository->findQueued($limit);
+        $messages = $this->messageRepository->findQueued($limit, $origin);
         $dispatched = 0;
 
         foreach ($messages as $message) {
